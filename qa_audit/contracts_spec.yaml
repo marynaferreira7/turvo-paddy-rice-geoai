@@ -1,0 +1,87 @@
+schema_version: "1.0.0"
+project: "turvo-paddy-rice-geoai"
+scope:
+  crop: "Arroz Irrigado (Sistema Pré-Germinado)"
+  season: "2025/2026"
+  temporal_window:
+    start_date: "2025-09-01"
+    end_date: "2026-03-31"
+    fortnights: 14
+  region: "Litoral Sul de Santa Catarina, Brasil"
+  municipalities_count: 7
+  official_crs: "EPSG:31982"
+  inset_crs: "EPSG:4674"
+  spatial_resolution_m: 10.0
+
+quality_gates:
+  - gate: 1
+    name: "Geodesia, Conservação Territorial e Topologia Planar"
+    checks:
+      - id: "G1.1_CRS_VALIDITY"
+        requirement: "Todas as camadas operacionais em EPSG:31982 e encartes oficiais em EPSG:4674."
+      - id: "G1.2_TERRITORIAL_CONSERVATION"
+        requirement: "Área territorial consolidada dos 7 municípios compatível com malha oficial IBGE (169.724,8 ha, erro < 0,05%)."
+      - id: "G1.3_PARCELS_COUNT_MIN_AREA"
+        requirement: "100% dos talhões vetorizados válidos, com area_ha >= 0.25 ha e contagem sincronizada entre bases."
+      - id: "G1.4_ZERO_OVERLAPS"
+        requirement: "Zero sobreposições intramunicipais ou intermunicipais (> 1e-4 m²) após suavização planar e recorte oficial."
+
+  - gate: 2
+    name: "Alinhamento Matricial, Cubos Zarr e Partição Exaustiva de Pixels"
+    checks:
+      - id: "G2.1_RASTER_GRID"
+        requirement: "Grade matricial unificada exata de 10 m (5536 x 6985 px) em EPSG:31982."
+      - id: "G2.2_MASK_AND_BOUNDS"
+        requirement: "Envelope espacial e máscara AOI sem vazamento externo ou distorção de resolução."
+      - id: "G2.3_PIXEL_AREA_PARTITION"
+        requirement: "Partição exaustiva de pixels com erro 0,0000 ha entre Raster, CSV e JSON."
+      - id: "G2.4_ZARR_CUBES"
+        requirement: "7/7 cubos Zarr íntegros com 17 variáveis físicas e 14 quinzenas alinhadas."
+
+  - gate: 3
+    name: "Coerência Biofísica Costeira, Fenológica e Estatística"
+    checks:
+      - id: "G3.1_BIOPHYSICAL_BOUNDS"
+        requirement: "Todo talhão final com 0.50 <= p_arroz_mean <= 1.00 e slope_mean_deg <= 7.5°."
+      - id: "G3.2_SANITY_GATE_RETENTION"
+        requirement: "Retenção de 100% das amostras de arroz no Sanity Gate topográfico (<= 6 bloqueios permitidos)."
+      - id: "G3.3_ABLATION_GAIN"
+        requirement: "Fusão Multi-Sensor + Guided Filter com ganho de estabilidade espacial e redução severa de pixels isolados."
+      - id: "G3.4_WATER_EXCLUSION"
+        requirement: "Sobreposição entre talhões mapeados e hidrografia oficial < 0,5% da área total."
+
+  - gate: 4
+    name: "Governança LGPD/IP, Reconciliação IBGE/PAM e Higiene de Artefatos"
+    checks:
+      - id: "G4.1_CROSS_RECONCILIATION"
+        requirement: "Reconciliação exata por município entre CSV, JSON, GeoPackage e cache SIDRA/IBGE (Tabela 1612)."
+      - id: "G4.2_PAM_PARITY_MATH"
+        requirement: "R² linear >= 0.95, desvio regional absoluto <= 25% e reconciliação exata de MAE, R² (1:1) e R² linear."
+      - id: "G4.3a_BLOCK_MANIFEST_SYNC"
+        requirement: "Parâmetro spatial_block_size_m (2500 m) sincronizado entre configuração e manifestos municipais."
+      - id: "G4.3b_QGIS_BASE_SYNC"
+        requirement: "Ausência de artefatos legados órfãos ou dessincronizados na base cartográfica."
+      - id: "G4.4_LGPD_AND_IP_HYGIENE"
+        requirement: "Zero exposições de CPF, CNPJ, códigos CAR não mascarados ou shapefiles brutos em artefatos de saída."
+
+  - gate: 5
+    name: "Auditoria Caixa-Branca Cartográfica (300 DPI & Projeto QGIS)"
+    checks:
+      - id: "G5.1_FIGURES_300DPI"
+        requirement: "8 pranchas PNG ABNT A4 300 DPI (3507 x 2480 px, > 100 KB), gráfico de paridade e painéis de validação íntegros."
+      - id: "G5.2_QGZ_LAYOUTS_SYNC"
+        requirement: "Layouts oficiais (Mapa Regional + Atlas Municipal) sincronizados com contagens e áreas auditadas."
+      - id: "G5.3_QGZ_SOURCES_AND_BASEMAPS"
+        requirement: "Basemaps proprietários desativados nos layouts e keepLayerSet=True travado em todos os quadros de mapa."
+
+  - gate: 6
+    name: "Integridade de Machine Learning e Anti-Leakage Espacial"
+    checks:
+      - id: "G6.1_FEATURE_BLACKLIST_AND_MODELS"
+        requirement: "Zero coordenadas geográficas, elevação absoluta bruta ou códigos administrativos; >= 60% features fenológicas invariantes."
+      - id: "G6.2_SPATIAL_CV_DISJOINTNESS"
+        requirement: "Spatial Block CV (2500 m) com max_folds_per_block == 1, distância mínima treino-validação > 0 m e multi_fold_parcels == 0."
+      - id: "G6.3_LOMO_ZERO_SHOT"
+        requirement: "Leave-One-Municipality-Out em 7 municípios com Macro-F1 global >= 0.95 e pior município >= 0.90."
+      - id: "G6.4_TEMPORAL_WINDOW_CONTRACT"
+        requirement: "Séries temporais estritamente crescentes e contidas na janela 2025-09-01 a 2026-03-31 em 7/7 cubos."

@@ -1,8 +1,9 @@
 # 🌾 Mapeamento de Arroz Irrigado em Escala de Talhão (10 m) — Litoral Sul de Santa Catarina
 
-![GeoAI](https://img.shields.io/badge/GeoAI-Sentinel--1%20%2B%20Sentinel--2%20%2B%20COP--DEM-059669?style=flat-square)
-![Cartografia](https://img.shields.io/badge/Cartografia-PyQGIS%20ABNT%20300%20DPI-334155?style=flat-square)
-![Licença](https://img.shields.io/badge/Licen%C3%A7a-All%20Rights%20Reserved%20(Showcase)-64748B?style=flat-square)
+![Macro-F1 LOMO-CV](https://img.shields.io/badge/Macro--F1%20LOMO--CV-0.99-059669?style=flat-square)
+![QA/QC](https://img.shields.io/badge/QA%2FQC-24%2F24%20PASS-16A34A?style=flat-square)
+![PyQGIS](https://img.shields.io/badge/PyQGIS-3.44-589632?style=flat-square)
+![CRS](https://img.shields.io/badge/CRS-EPSG%3A31982-0284C7?style=flat-square)
 
 Pipeline **GeoAI Cloud-Native** para mapeamento operacional em escala de talhão (`10 m`) de **arroz irrigado (sistema pré-germinado, safra 2025/2026)** em um bloco contínuo de **7 municípios do Litoral Sul de Santa Catarina** (*Turvo, Meleiro, Forquilhinha, Nova Veneza, Jacinto Machado, Araranguá e Ermo* — `169.724,8 ha` territoriais, `EPSG:31982`).
 
@@ -10,9 +11,9 @@ A solução combina **fusão multi-sensor (SAR Sentinel-1 RTC + Óptico Sentinel
 
 ---
 
-## 📊 Resumo Executivo dos Resultados
+## 📊 Resumo Executivo dos Resultados (Auditados)
 
-| Indicador | Resultado | Referência / Padrão |
+| Indicador | Resultado Auditado | Referência / Contrato |
 | :--- | :---: | :--- |
 | **Área Líquida Mapeada (GeoAI 10 m)** | **`50.715,8 ha`** | `58.258,0 ha` (IBGE/PAM 2025 — Tabela 1612) |
 | **Desvio Regional vs. IBGE/PAM** | **`-12,95%`** | Faixa operacional esperada (`-10%` a `-15%`) |
@@ -20,6 +21,7 @@ A solução combina **fusão multi-sensor (SAR Sentinel-1 RTC + Óptico Sentinel
 | **Spatial Block CV (2.500 m, sem vazamento)** | **`Macro-F1 = 0,9878`** | `340` blocos, `0` talhões partidos entre folds |
 | **LOMO-CV Zero-Shot (7 municípios)** | **`Macro-F1 = 0,9903`** | Pior município inédito: **`0,9746`** (`≥ 0,90`) |
 | **Base Vetorial de Talhões** | **`2.885` talhões** | `0` sobreposições (`0,0000 m²`), `área ≥ 0,25 ha` |
+| **Auditoria Hermética (6 Portões)** | **`24/24 PASS`** | `0 WARN`, `0 FAIL`, `0` vazamentos LGPD/IP |
 
 ---
 
@@ -69,6 +71,8 @@ A solução combina **fusão multi-sensor (SAR Sentinel-1 RTC + Óptico Sentinel
 | **Total (7 mun.)** | **50.715,8** | **58.258,0** | **-12,95%** | **2.885** |
 
 > **Nota agronômica sobre os desvios:** Todos os 7 municípios apresentam viés negativo sistemático, fisicamente esperado ao contrastar **área líquida efetiva a 10 m** (excluindo taipas, canais de irrigação/drenagem e carreadores internos) contra a **área bruta declarada** da IBGE/PAM. Em *Araranguá (-27,8%)*, a planície costeira mais fragmentada por cordões arenosos, lagoas e expansão periurbana amplia o afastamento relativo devido à exclusão estrita de corpos d'água e à defasagem declaratória.
+>
+> **Impacto em Crédito de Custeio e Seguro Rural:** Em operações de crédito agrícola (SNCR/MCR), seguro rural privado e Proagro, a contratação baseada em área bruta declarada embute sistematicamente superfícies não produtivas — como taipas, canais de irrigação/drenagem, carreadores e corpos d'água — na base financiável e segurada. O mapeamento em escala de talhão (`10 m`) da **área líquida efetiva** (`50.715,8 ha` frente aos `58.258,0 ha` brutos declarados, diferença de `7.542,2 ha` ou `-12,95%` na região, chegando a `-27,8%` em Araranguá) mitiga diretamente o superfinanciamento de custeio, reduz distorções de precificação na subscrição e oferece base geodésica auditável para regulação de sinistros sem sobreposição de polígonos.
 
 ---
 
@@ -83,7 +87,7 @@ A solução combina **fusão multi-sensor (SAR Sentinel-1 RTC + Óptico Sentinel
    * `100` atributos espectrais, SAR e topográficos (`63%` invariantes fenológicos; `elevation_rel` normalizada; **zero** coordenadas geográficas ou códigos administrativos).
    * Suavização guiada (*Guided Filter*) sobre a superfície probabilística contínua antes da binarização e vetorização regularizada com recorte estrito aos limites municipais oficiais do IBGE.
 4. **Motor Cartográfico Headless (`PyQGIS 3.44 LTR`):**
-   * Geração automatizada de **8 pranchas A4 300 DPI** (`1` Regional + `7` Atlas Municipais), com grade UTM, escalas redondas, encartes Brasil/SC com distinção terra–oceano–fronteira e projeto QGIS padronizado.
+   * Geração automatizada de **8 pranchas A4 300 DPI** (`1` Regional + `7` Atlas Municipais), com grade UTM, escalas redondas, encartes Brasil/SC com distinção terra–oceano–fronteira e projeto `Turvo.qgz` auditado em caixa-branca.
 
 ---
 
@@ -102,19 +106,25 @@ A solução combina **fusão multi-sensor (SAR Sentinel-1 RTC + Óptico Sentinel
 
 ---
 
-## ✅ Controle de Qualidade Automatizado (QA/QC)
+## 🛡️ Auditoria Contratual Hermética (`24/24 PASS`)
 
-Antes da exportação final, o pipeline executa verificações automatizadas garantindo:
-* **Topologia planar limpa:** `0` sobreposições (`0,0000 m²`) entre os `2.885` talhões vetorizados e recorte estrito aos limites municipais oficiais do IBGE.
-* **Reconciliação exata de áreas:** erro de `0,0000 ha` entre o raster classificado (`10 m`), tabelas consolidadas e os indicadores impressos nas pranchas cartográficas.
-* **Integridade de ML e biofísica:** zero vazamento intra-talhão no *Spatial Block CV*, ausência de variáveis espaciais/administrativas, `p_arroz_mean ∈ [0,52; 0,97]`, `declividade ≤ 6,06°` e exclusão de corpos d'água (`0,0043%` de sobreposição residual).
-* **Governança LGPD e IP:** nenhuma exposição de CAR, CPF/CNPJ ou basemaps proprietários nas entregas cartográficas.
+Todos os artefatos matriciais, vetoriais, estatísticos e cartográficos passam por uma suíte automatizada de **6 portões (`24` verificações)** antes da publicação. A especificação dos contratos e o relatório auditado completo (sanitizado) estão disponíveis publicamente em [`qa_audit/`](qa_audit/README.md) ([`contracts_spec.yaml`](qa_audit/contracts_spec.yaml), [`audit_report_6_gates.md`](qa_audit/audit_report_6_gates.md) e [`audit_report_6_gates.json`](qa_audit/audit_report_6_gates.json)):
+
+1. **Gate 1 — Geodesia & Topologia Planar:** `EPSG:31982`, conservação territorial (`erro 0,0001%`), `2.885` talhões (`≥ 0,25 ha`), **`0` sobreposições (`0,000000 m²`)**.
+2. **Gate 2 — Alinhamento Matricial & Cubos Zarr:** `7/7` cubos íntegros, partição exata de pixels (`erro 0,0000 ha` entre Raster, CSV e JSON).
+3. **Gate 3 — Coerência Biofísica:** `p_arroz_mean ∈ [0,5234; 0,9688]`, `declividade máxima = 6,06° (≤ 7,5°)`, `100%` retenção no Sanity Gate, `-92,75%` em pixels isolados, sobreposição com hidrografia de apenas `0,0043%`.
+4. **Gate 4 — Governança & Paridade IBGE/PAM:** reconciliação cruzada exata, `0` artefatos legados e `0` exposições LGPD/IP.
+5. **Gate 5 — Auditoria Caixa-Branca Cartográfica (`300 DPI` & `.qgz`):** `8` pranchas `3507×2480 px`, `keepLayerSet` travado, `0` basemaps proprietários ativos nos layouts.
+6. **Gate 6 — Integridade de ML & Anti-Leakage:** `100` features validadas, `multi_fold_parcels = 0`, `LOMO-CV = 0,9903` (`min = 0,9746`).
 
 ---
 
-## 🔒 Propriedade Intelectual & Escopo deste Repositório
+## 🔒 Propriedade Intelectual, Transparência Técnica & Escopo
 
-Este repositório público atua como **portfólio técnico (*showcase*)**, apresentando arquitetura, métricas validadas, reconciliação oficial IBGE/SIDRA e pranchas cartográficas finais. O código-fonte proprietário (`src/`), modelos treinados e bases amostrais brutas permanecem em repositório privado.
+Este repositório público adota o modelo de **transparência auditável (*glass-box QA/QC*) com proteção de propriedade intelectual**:
+
+* **O que é público e verificável:** arquitetura do pipeline, reconciliação oficial IBGE/SIDRA, pranchas cartográficas finais (`300 DPI`) e a camada completa de auditoria em [`qa_audit/`](qa_audit/README.md) — contendo a especificação declarativa dos 24 contratos ([`contracts_spec.yaml`](qa_audit/contracts_spec.yaml)) e os relatórios sanitizados dos 6 portões em [Markdown](qa_audit/audit_report_6_gates.md) e [JSON](qa_audit/audit_report_6_gates.json).
+* **O que permanece em ambiente privado (não publicado):** código-fonte proprietário do motor de ingestão, engenharia de atributos e treinamento (`src/`), pesos do modelo e bases amostrais brutas, preservando propriedade intelectual e conformidade integral com a LGPD.
 
 **All Rights Reserved © 2026 Maryna Barbosa Ferreira.** É proibida a reprodução, redistribuição ou uso comercial sem autorização expressa.
 

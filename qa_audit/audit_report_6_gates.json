@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0.0",
+  "project": "turvo-paddy-rice-geoai",
+  "audit_status": "PASS",
+  "summary": {
+    "total_gates": 6,
+    "total_checks": 24,
+    "passed": 24,
+    "warned": 0,
+    "failed": 0,
+    "lgpd_ip_violations": 0
+  },
+  "scope": {
+    "crop": "Arroz Irrigado (Pré-Germinado)",
+    "season": "2025/2026",
+    "temporal_window": ["2025-09-01", "2026-03-31"],
+    "fortnights": 14,
+    "crs": "EPSG:31982",
+    "resolution_m": 10.0,
+    "municipalities_count": 7,
+    "territorial_area_ha": 169724.76
+  },
+  "headline_metrics": {
+    "mapped_net_area_ha": 50715.82,
+    "ibge_pam_2025_gross_area_ha": 58258.0,
+    "regional_deviation_ha": -7542.18,
+    "regional_deviation_pct": -12.95,
+    "pam_parity_r2_linear": 0.9816,
+    "pam_parity_r2_1to1": 0.8339,
+    "pam_parity_mae_ha": 1077.45,
+    "pam_parity_mape_pct": 13.45,
+    "parcels_count": 2885,
+    "overlaps_m2": 0.0,
+    "min_parcel_area_ha": 0.25,
+    "spatial_block_cv_2500m_macro_f1": 0.9878,
+    "spatial_block_cv_roc_auc": 0.9989,
+    "multi_fold_parcels": 0,
+    "lomo_cv_zero_shot_macro_f1": 0.9903,
+    "lomo_cv_zero_shot_roc_auc": 0.9996,
+    "lomo_cv_min_municipality_macro_f1": 0.9746,
+    "isolated_pixels_reduction_pct": -92.75
+  },
+  "municipal_reconciliation": [
+    {
+      "ibge_code": "4218806",
+      "municipality": "Turvo - SC",
+      "geoai_net_area_ha": 10675.31,
+      "ibge_pam_2025_ha": 11850.0,
+      "deviation_ha": -1174.69,
+      "deviation_pct": -9.91,
+      "parcels": 447,
+      "overlaps": 0
+    },
+    {
+      "ibge_code": "4210803",
+      "municipality": "Meleiro - SC",
+      "geoai_net_area_ha": 10011.63,
+      "ibge_pam_2025_ha": 10975.0,
+      "deviation_ha": -963.37,
+      "deviation_pct": -8.78,
+      "parcels": 486,
+      "overlaps": 0
+    },
+    {
+      "ibge_code": "4205456",
+      "municipality": "Forquilhinha - SC",
+      "geoai_net_area_ha": 8216.53,
+      "ibge_pam_2025_ha": 9750.0,
+      "deviation_ha": -1533.47,
+      "deviation_pct": -15.73,
+      "parcels": 633,
+      "overlaps": 0
+    },
+    {
+      "ibge_code": "4211603",
+      "municipality": "Nova Veneza - SC",
+      "geoai_net_area_ha": 7802.08,
+      "ibge_pam_2025_ha": 8900.0,
+      "deviation_ha": -1097.92,
+      "deviation_pct": -12.34,
+      "parcels": 469,
+      "overlaps": 0
+    },
+    {
+      "ibge_code": "4208708",
+      "municipality": "Jacinto Machado - SC",
+      "geoai_net_area_ha": 7044.45,
+      "ibge_pam_2025_ha": 8056.0,
+      "deviation_ha": -1011.55,
+      "deviation_pct": -12.56,
+      "parcels": 484,
+      "overlaps": 0
+    },
+    {
+      "ibge_code": "4201406",
+      "municipality": "Araranguá - SC",
+      "geoai_net_area_ha": 3990.95,
+      "ibge_pam_2025_ha": 5527.0,
+      "deviation_ha": -1536.05,
+      "deviation_pct": -27.79,
+      "parcels": 230,
+      "overlaps": 0
+    },
+    {
+      "ibge_code": "4205191",
+      "municipality": "Ermo - SC",
+      "geoai_net_area_ha": 2974.87,
+      "ibge_pam_2025_ha": 3200.0,
+      "deviation_ha": -225.13,
+      "deviation_pct": -7.04,
+      "parcels": 136,
+      "overlaps": 0
+    }
+  ],
+  "ablation_study": [
+    {
+      "variant": "Pixel_Raw",
+      "macro_f1_oof": 0.9878,
+      "roc_auc_oof": 0.9981,
+      "speckle_3x3_pct": 0.387,
+      "isolated_pixels_pct": 0.069
+    },
+    {
+      "variant": "Optical_Only_Guided",
+      "macro_f1_oof": 0.9854,
+      "roc_auc_oof": 0.9987,
+      "speckle_3x3_pct": 0.167,
+      "isolated_pixels_pct": 0.008
+    },
+    {
+      "variant": "SAR_Only_Guided",
+      "macro_f1_oof": 0.9684,
+      "roc_auc_oof": 0.9942,
+      "speckle_3x3_pct": 0.201,
+      "isolated_pixels_pct": 0.007
+    },
+    {
+      "variant": "Full_MultiSensor_Guided",
+      "macro_f1_oof": 0.9878,
+      "roc_auc_oof": 0.9989,
+      "speckle_3x3_pct": 0.159,
+      "isolated_pixels_pct": 0.005
+    }
+  ],
+  "gates": [
+    {
+      "gate": 1,
+      "name": "Geodesia, Conservação Territorial e Topologia Planar",
+      "status": "PASS",
+      "checks": [
+        {"id": "G1.1_CRS_VALIDITY", "status": "PASS", "evidence": "EPSG:31982 operacional / EPSG:4674 encartes"},
+        {"id": "G1.2_TERRITORIAL_CONSERVATION", "status": "PASS", "evidence": "169.724,76 ha (erro 0,0001%)"},
+        {"id": "G1.3_PARCELS_COUNT_MIN_AREA", "status": "PASS", "evidence": "2.885 talhões válidos (>= 0,25 ha)"},
+        {"id": "G1.4_ZERO_OVERLAPS", "status": "PASS", "evidence": "0 sobreposições (0,000000 m²)"}
+      ]
+    },
+    {
+      "gate": 2,
+      "name": "Alinhamento Matricial, Cubos Zarr e Partição Exaustiva de Pixels",
+      "status": "PASS",
+      "checks": [
+        {"id": "G2.1_RASTER_GRID", "status": "PASS", "evidence": "5536 x 6985 px, resolução exata 10,0 m"},
+        {"id": "G2.2_MASK_AND_BOUNDS", "status": "PASS", "evidence": "Máscara AOI e envelope UTM alinhados"},
+        {"id": "G2.3_PIXEL_AREA_PARTITION", "status": "PASS", "evidence": "Erro 0,0000 ha entre Raster, CSV e JSON"},
+        {"id": "G2.4_ZARR_CUBES", "status": "PASS", "evidence": "7/7 cubos íntegros (17 variáveis x 14 quinzenas)"}
+      ]
+    },
+    {
+      "gate": 3,
+      "name": "Coerência Biofísica Costeira, Fenológica e Estatística",
+      "status": "PASS",
+      "checks": [
+        {"id": "G3.1_BIOPHYSICAL_BOUNDS", "status": "PASS", "evidence": "p_arroz_mean in [0,5234; 0,9688], declividade máx 6,06° (<= 7,5°)"},
+        {"id": "G3.2_SANITY_GATE_RETENTION", "status": "PASS", "evidence": "100% retenção de arroz (206/206), 142 pontos não-agrícolas bloqueados"},
+        {"id": "G3.3_ABLATION_GAIN", "status": "PASS", "evidence": "-92,75% pixels isolados (0,069% -> 0,005%) mantendo Macro-F1 = 0,9878"},
+        {"id": "G3.4_WATER_EXCLUSION", "status": "PASS", "evidence": "Sobreposição com hidrografia oficial = 0,0043% (< 0,5%)"}
+      ]
+    },
+    {
+      "gate": 4,
+      "name": "Governança LGPD/IP, Reconciliação IBGE/PAM e Higiene de Artefatos",
+      "status": "PASS",
+      "checks": [
+        {"id": "G4.1_CROSS_RECONCILIATION", "status": "PASS", "evidence": "GeoAI=50.715,82 ha, PAM=58.258,0 ha, 2.885 talhões, 0 overlaps"},
+        {"id": "G4.2_PAM_PARITY_MATH", "status": "PASS", "evidence": "R² linear=0,9816, R² (1:1)=0,8339, MAE=1.077,45 ha, err=-12,95%"},
+        {"id": "G4.3a_BLOCK_MANIFEST_SYNC", "status": "PASS", "evidence": "spatial_block_size_m=2500 m sincronizado em 7/7 manifestos"},
+        {"id": "G4.3b_QGIS_BASE_SYNC", "status": "PASS", "evidence": "0 artefatos legados órfãos"},
+        {"id": "G4.4_LGPD_AND_IP_HYGIENE", "status": "PASS", "evidence": "0 exposições de CPF, CNPJ, CAR não mascarado ou shapefiles brutos"}
+      ]
+    },
+    {
+      "gate": 5,
+      "name": "Auditoria Caixa-Branca Cartográfica (300 DPI & Projeto QGIS)",
+      "status": "PASS",
+      "checks": [
+        {"id": "G5.1_FIGURES_300DPI", "status": "PASS", "evidence": "8 pranchas PNG 3507x2480 px (>100 KB), paridade PNG e 3 painéis JPG"},
+        {"id": "G5.2_QGZ_LAYOUTS_SYNC", "status": "PASS", "evidence": "Layouts Regional e Atlas sincronizados com métricas finais"},
+        {"id": "G5.3_QGZ_SOURCES_AND_BASEMAPS", "status": "PASS", "evidence": "keepLayerSet=True travado; 0 basemaps proprietários ativos"}
+      ]
+    },
+    {
+      "gate": 6,
+      "name": "Integridade de Machine Learning e Anti-Leakage Espacial",
+      "status": "PASS",
+      "checks": [
+        {"id": "G6.1_FEATURE_BLACKLIST_AND_MODELS", "status": "PASS", "evidence": "100 features (63% invariantes), 5 folds sincronizados, 0 coords/IDs"},
+        {"id": "G6.2_SPATIAL_CV_DISJOINTNESS", "status": "PASS", "evidence": "340 blocos (2500 m), max_folds/bloco=1, multi_fold_parcels=0"},
+        {"id": "G6.3_LOMO_ZERO_SHOT", "status": "PASS", "evidence": "7 municípios: Macro-F1 global=0,9903, pior município=0,9746 (>=0,90)"},
+        {"id": "G6.4_TEMPORAL_WINDOW_CONTRACT", "status": "PASS", "evidence": "Janela [2025-09-01, 2026-03-31] validada em 7/7 cubos (14 quinzenas)"}
+      ]
+    }
+  ]
+}
