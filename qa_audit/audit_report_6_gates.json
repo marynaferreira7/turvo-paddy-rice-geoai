@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "project": "turvo-paddy-rice-geoai",
   "audit_status": "PASS",
   "summary": {
@@ -13,6 +13,7 @@
   "scope": {
     "crop": "Arroz Irrigado (Pré-Germinado)",
     "season": "2025/2026",
+    "reference_series": "IBGE/PAM 2025 (Tabela 1612 — safra anterior, última série consolidada)",
     "temporal_window": ["2025-09-01", "2026-03-31"],
     "fortnights": 14,
     "crs": "EPSG:31982",
@@ -22,6 +23,7 @@
   },
   "headline_metrics": {
     "mapped_net_area_ha": 50715.82,
+    "vector_parcels_area_ha": 50570.78,
     "ibge_pam_2025_gross_area_ha": 58258.0,
     "regional_deviation_ha": -7542.18,
     "regional_deviation_pct": -12.95,
@@ -39,6 +41,38 @@
     "lomo_cv_zero_shot_roc_auc": 0.9996,
     "lomo_cv_min_municipality_macro_f1": 0.9746,
     "isolated_pixels_reduction_pct": -92.75
+  },
+  "validation_samples": {
+    "consolidated_samples": 412,
+    "cv_evaluated_samples": 411,
+    "rice_samples": 206,
+    "other_samples_evaluated": 205,
+    "sanity_gate_rice_retained": 206,
+    "sanity_gate_rice_blocked": 0,
+    "sanity_gate_other_blocked_total": 142,
+    "sanity_gate_other_blocked_rules_overlap": {
+      "steep_slope": 52,
+      "low_vigor_macrophyte": 47,
+      "evergreen_or_urban": 126
+    },
+    "active_domain_other_hard_negatives": 63,
+    "spatial_blocks_grid_total": 340,
+    "spatial_blocks_with_samples": 172,
+    "lomo_per_municipality": [
+      {"municipality": "Turvo - SC", "n_samples": 76, "n_rice": 23, "n_other": 53, "macro_f1": 1.0},
+      {"municipality": "Meleiro - SC", "n_samples": 62, "n_rice": 46, "n_other": 16, "macro_f1": 0.9794},
+      {"municipality": "Forquilhinha - SC", "n_samples": 35, "n_rice": 9, "n_other": 26, "macro_f1": 1.0},
+      {"municipality": "Nova Veneza - SC", "n_samples": 34, "n_rice": 17, "n_other": 17, "macro_f1": 1.0},
+      {"municipality": "Jacinto Machado - SC", "n_samples": 86, "n_rice": 59, "n_other": 27, "macro_f1": 0.9864},
+      {"municipality": "Araranguá - SC", "n_samples": 87, "n_rice": 31, "n_other": 56, "macro_f1": 0.9746},
+      {"municipality": "Ermo - SC", "n_samples": 31, "n_rice": 21, "n_other": 10, "macro_f1": 1.0}
+    ],
+    "methodological_notes": {
+      "olofsson_2014_scope": "Spatial Block CV e LOMO-CV medem separabilidade fora da amostra sobre o conjunto curado de 411 pontos válidos (412 consolidados) e não substituem uma estimativa de erro ajustada por área via amostragem probabilística estratificada independente pós-classificação (Olofsson et al., 2014).",
+      "reference_temporal_offset": "Mapeamento referente à safra 2025/2026 reconciliado contra a última série consolidada do IBGE (PAM 2025 — safra anterior), incorporando variação interanual de área plantada.",
+      "ararangua_deviation_components": "O desvio de -27,79% em Araranguá combina exclusão física de superfícies não produtivas, defasagem declaratória/temporal da PAM e potencial erro de omissão residual em bordas costeiras fragmentadas.",
+      "pre_germinated_regime_boundary": "A discriminação contra culturas de várzea (ex.: soja em rotação) depende da assinatura de lâmina d'água em Out-Nov (SAR VH/VV + MNDWI/LSWI), exigindo recalibração para sistemas semeados em solo seco ou calendários deslocados."
+    }
   },
   "municipal_reconciliation": [
     {
@@ -150,7 +184,7 @@
       "checks": [
         {"id": "G1.1_CRS_VALIDITY", "status": "PASS", "evidence": "EPSG:31982 operacional / EPSG:4674 encartes"},
         {"id": "G1.2_TERRITORIAL_CONSERVATION", "status": "PASS", "evidence": "169.724,76 ha (erro 0,0001%)"},
-        {"id": "G1.3_PARCELS_COUNT_MIN_AREA", "status": "PASS", "evidence": "2.885 talhões válidos (>= 0,25 ha)"},
+        {"id": "G1.3_PARCELS_COUNT_MIN_AREA", "status": "PASS", "evidence": "2.885 talhões válidos (>= 0,25 ha; 50.570,78 ha vetorizados)"},
         {"id": "G1.4_ZERO_OVERLAPS", "status": "PASS", "evidence": "0 sobreposições (0,000000 m²)"}
       ]
     },
@@ -161,7 +195,7 @@
       "checks": [
         {"id": "G2.1_RASTER_GRID", "status": "PASS", "evidence": "5536 x 6985 px, resolução exata 10,0 m"},
         {"id": "G2.2_MASK_AND_BOUNDS", "status": "PASS", "evidence": "Máscara AOI e envelope UTM alinhados"},
-        {"id": "G2.3_PIXEL_AREA_PARTITION", "status": "PASS", "evidence": "Erro 0,0000 ha entre Raster, CSV e JSON"},
+        {"id": "G2.3_PIXEL_AREA_PARTITION", "status": "PASS", "evidence": "Erro 0,0000 ha entre Raster (50.715,82 ha), CSV e JSON"},
         {"id": "G2.4_ZARR_CUBES", "status": "PASS", "evidence": "7/7 cubos íntegros (17 variáveis x 14 quinzenas)"}
       ]
     },
@@ -171,7 +205,7 @@
       "status": "PASS",
       "checks": [
         {"id": "G3.1_BIOPHYSICAL_BOUNDS", "status": "PASS", "evidence": "p_arroz_mean in [0,5234; 0,9688], declividade máx 6,06° (<= 7,5°)"},
-        {"id": "G3.2_SANITY_GATE_RETENTION", "status": "PASS", "evidence": "100% retenção de arroz (206/206), 142 pontos não-agrícolas bloqueados"},
+        {"id": "G3.2_SANITY_GATE_RETENTION", "status": "PASS", "evidence": "100% retenção de arroz (206/206); 142 não-agrícolas bloqueados (encosta: 52, água/macrófita: 47, mata/urbano: 126 — união 142)"},
         {"id": "G3.3_ABLATION_GAIN", "status": "PASS", "evidence": "-92,75% pixels isolados (0,069% -> 0,005%) mantendo Macro-F1 = 0,9878"},
         {"id": "G3.4_WATER_EXCLUSION", "status": "PASS", "evidence": "Sobreposição com hidrografia oficial = 0,0043% (< 0,5%)"}
       ]
@@ -181,7 +215,7 @@
       "name": "Governança LGPD/IP, Reconciliação IBGE/PAM e Higiene de Artefatos",
       "status": "PASS",
       "checks": [
-        {"id": "G4.1_CROSS_RECONCILIATION", "status": "PASS", "evidence": "GeoAI=50.715,82 ha, PAM=58.258,0 ha, 2.885 talhões, 0 overlaps"},
+        {"id": "G4.1_CROSS_RECONCILIATION", "status": "PASS", "evidence": "GeoAI=50.715,82 ha, PAM 2025=58.258,0 ha, 2.885 talhões, 0 overlaps"},
         {"id": "G4.2_PAM_PARITY_MATH", "status": "PASS", "evidence": "R² linear=0,9816, R² (1:1)=0,8339, MAE=1.077,45 ha, err=-12,95%"},
         {"id": "G4.3a_BLOCK_MANIFEST_SYNC", "status": "PASS", "evidence": "spatial_block_size_m=2500 m sincronizado em 7/7 manifestos"},
         {"id": "G4.3b_QGIS_BASE_SYNC", "status": "PASS", "evidence": "0 artefatos legados órfãos"},
@@ -204,8 +238,8 @@
       "status": "PASS",
       "checks": [
         {"id": "G6.1_FEATURE_BLACKLIST_AND_MODELS", "status": "PASS", "evidence": "100 features (63% invariantes), 5 folds sincronizados, 0 coords/IDs"},
-        {"id": "G6.2_SPATIAL_CV_DISJOINTNESS", "status": "PASS", "evidence": "340 blocos (2500 m), max_folds/bloco=1, multi_fold_parcels=0"},
-        {"id": "G6.3_LOMO_ZERO_SHOT", "status": "PASS", "evidence": "7 municípios: Macro-F1 global=0,9903, pior município=0,9746 (>=0,90)"},
+        {"id": "G6.2_SPATIAL_CV_DISJOINTNESS", "status": "PASS", "evidence": "412 amostras consolidadas (411 em CV), 340 blocos (172 ocupados), max_folds/bloco=1, multi_fold_parcels=0"},
+        {"id": "G6.3_LOMO_ZERO_SHOT", "status": "PASS", "evidence": "7 municípios (411 amostras válidas): Macro-F1 global=0,9903, pior município=0,9746 (>=0,90)"},
         {"id": "G6.4_TEMPORAL_WINDOW_CONTRACT", "status": "PASS", "evidence": "Janela [2025-09-01, 2026-03-31] validada em 7/7 cubos (14 quinzenas)"}
       ]
     }

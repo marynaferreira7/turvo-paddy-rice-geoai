@@ -1,8 +1,9 @@
-schema_version: "1.0.0"
+schema_version: "1.1.0"
 project: "turvo-paddy-rice-geoai"
 scope:
   crop: "Arroz Irrigado (Sistema Pré-Germinado)"
   season: "2025/2026"
+  reference_series: "IBGE/PAM 2025 (Tabela 1612 — última série consolidada, safra anterior)"
   temporal_window:
     start_date: "2025-09-01"
     end_date: "2026-03-31"
@@ -12,6 +13,21 @@ scope:
   official_crs: "EPSG:31982"
   inset_crs: "EPSG:4674"
   spatial_resolution_m: 10.0
+
+methodological_boundaries:
+  validation_scope: >-
+    Spatial Block CV (2.500 m) e LOMO-CV medem poder discriminativo fora da amostra sobre o conjunto
+    rotulado curado (412 amostras consolidadas; 411 válidas após extração nos cubos: 206 arroz e
+    205 outros usos) e não substituem uma estimativa de acurácia ajustada por área via amostragem
+    probabilística estratificada independente pós-classificação (Olofsson et al., 2014).
+  reference_temporal_offset: >-
+    O mapeamento orbital cobre a safra 2025/2026, enquanto a reconciliação oficial utiliza a série
+    IBGE/PAM 2025 (safra anterior, última consolidada pelo IBGE), incorporando ruído natural de
+    variação interanual de área plantada.
+  phenological_regime: >-
+    Discriminação calibrada para o sistema pré-germinado (lâmina d'água inicial em Out-Nov via SAR
+    VH/VV e MNDWI/LSWI); transferência para cultivo mínimo em solo seco ou calendários deslocados
+    por anomalia climática exige recalibração/retreinamento.
 
 quality_gates:
   - gate: 1
@@ -44,7 +60,7 @@ quality_gates:
       - id: "G3.1_BIOPHYSICAL_BOUNDS"
         requirement: "Todo talhão final com 0.50 <= p_arroz_mean <= 1.00 e slope_mean_deg <= 7.5°."
       - id: "G3.2_SANITY_GATE_RETENTION"
-        requirement: "Retenção de 100% das amostras de arroz no Sanity Gate topográfico (<= 6 bloqueios permitidos)."
+        requirement: "Retenção de 100% das amostras de arroz no Sanity Gate biofísico-topográfico (<= 6 bloqueios permitidos; 142 não-agrícolas bloqueados por encosta, mata perene, urbano ou água/macrófitas)."
       - id: "G3.3_ABLATION_GAIN"
         requirement: "Fusão Multi-Sensor + Guided Filter com ganho de estabilidade espacial e redução severa de pixels isolados."
       - id: "G3.4_WATER_EXCLUSION"
@@ -54,7 +70,7 @@ quality_gates:
     name: "Governança LGPD/IP, Reconciliação IBGE/PAM e Higiene de Artefatos"
     checks:
       - id: "G4.1_CROSS_RECONCILIATION"
-        requirement: "Reconciliação exata por município entre CSV, JSON, GeoPackage e cache SIDRA/IBGE (Tabela 1612)."
+        requirement: "Reconciliação exata por município entre CSV, JSON, GeoPackage e cache SIDRA/IBGE (Tabela 1612 — PAM 2025)."
       - id: "G4.2_PAM_PARITY_MATH"
         requirement: "R² linear >= 0.95, desvio regional absoluto <= 25% e reconciliação exata de MAE, R² (1:1) e R² linear."
       - id: "G4.3a_BLOCK_MANIFEST_SYNC"
